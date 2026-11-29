@@ -24650,6 +24650,19 @@ function confirmBooking(bookingId){
     .replace('{מוסך}',b.garage||'—')
     .replace('{רכב_חלופי}',altLine);
 
+  // Build Google Calendar link
+  var _calDate=(b.bookedDate||'').replace(/-/g,'');
+  var _calTitle='טיפול רכב '+(b.plate||'')+' — '+(b.serviceType||'');
+  var _calDetails='נהג: '+(b.driverName||'')+'\nרכב: '+(b.plate||'')+'\nסוג טיפול: '+(b.serviceType||'')+(b.garage?'\nמוסך: '+b.garage:'')+(b.notes?'\nהערות: '+b.notes:'');
+  var _calLocation=b.garage||'';
+  var _gcalUrl='https://calendar.google.com/calendar/render?action=TEMPLATE'
+    +'&text='+encodeURIComponent(_calTitle)
+    +'&dates='+_calDate+'T080000/'+_calDate+'T100000'
+    +'&details='+encodeURIComponent(_calDetails)
+    +'&location='+encodeURIComponent(_calLocation);
+  window._confirmMsgWithCal=confirmMsg+'\n\n📅 הוסף ליומן:\n'+_gcalUrl;
+  window._confirmGcalUrl=_gcalUrl;
+
   var waNum=(b.driverPhone||'').replace(/[^0-9]/g,'').replace(/^0/,'972');
 
   // Close details modal
@@ -24662,16 +24675,20 @@ function confirmBooking(bookingId){
   m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
   m.onclick=function(e){if(e.target===m)m.remove();};
   m.innerHTML=
-    '<div style="background:var(--card);border-radius:14px;padding:22px 20px;width:100%;max-width:400px;direction:rtl">'+
+    '<div style="background:var(--card);border-radius:14px;padding:22px 20px;width:100%;max-width:420px;direction:rtl">'+
       '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">'+
         '<div style="font-size:15px;font-weight:700;color:#16a34a">✅ אושר! שלח הודעה לנהג</div>'+
         '<button onclick="document.getElementById(\'book-confirm-modal\').remove()" style="background:none;border:none;font-size:22px;color:var(--t3);cursor:pointer">&times;</button>'+
       '</div>'+
-      '<div style="font-size:12px;color:var(--t2);margin-bottom:14px;background:var(--bg);padding:10px 12px;border-radius:8px;border:1px solid var(--bdr);line-height:1.7;white-space:pre-wrap">'+confirmMsg+'</div>'+
+      '<div style="font-size:12px;color:var(--t2);margin-bottom:10px;background:var(--bg);padding:10px 12px;border-radius:8px;border:1px solid var(--bdr);line-height:1.7;white-space:pre-wrap">'+confirmMsg+'</div>'+
+      '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:9px 12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px">'+
+        '<div style="font-size:12px;color:#1e40af;font-weight:500">📅 קישור יומן Google Calendar<br><span style="font-size:10px;color:#3b82f6;font-weight:400">ייכלל בהודעה — הנהג יוכל להוסיף ישירות לנייד</span></div>'+
+        '<button onclick="window.open(window._confirmGcalUrl,\'_blank\')" style="background:#3b82f6;color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">פתח</button>'+
+      '</div>'+
       '<div style="display:flex;gap:8px">'+
-        '<button onclick="window.open(\'https://wa.me/'+waNum+'?text=\'+encodeURIComponent(\''+confirmMsg.replace(/'/g,"\\'")+'\'),\'_blank\');document.getElementById(\'book-confirm-modal\').remove()" style="flex:1;background:#25d366;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">'+
+        '<button onclick="window.open(\'https://wa.me/'+waNum+'?text=\'+encodeURIComponent(window._confirmMsgWithCal),\'_blank\');document.getElementById(\'book-confirm-modal\').remove()" style="flex:1;background:#25d366;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">'+
           '<span style="font-size:18px">💬</span> וואצאפ</button>'+
-        '<button onclick="window.open(\'mailto:'+(b.driverEmail||'')+'?subject=\'+encodeURIComponent(\'אישור תור ל'+(b.serviceType||'')+' - '+(b.plate||'')+'\')+\'&body=\'+encodeURIComponent(\''+confirmMsg.replace(/'/g,"\\'")+'\'),\'_blank\');document.getElementById(\'book-confirm-modal\').remove()" style="flex:1;background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">'+
+        '<button onclick="window.open(\'mailto:'+(b.driverEmail||'')+'?subject=\'+encodeURIComponent(\'אישור תור ל'+(b.serviceType||'')+' - '+(b.plate||'')+'\')+\'&body=\'+encodeURIComponent(window._confirmMsgWithCal),\'_blank\');document.getElementById(\'book-confirm-modal\').remove()" style="flex:1;background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">'+
           '<span style="font-size:18px">✉️</span> מייל</button>'+
       '</div>'+
     '</div>';
