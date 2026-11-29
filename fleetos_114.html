@@ -5389,6 +5389,9 @@ body.notif-open, body.notif-open .content { overflow: hidden !important; }
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--t2)" onclick="event.stopPropagation()">
               <input type="checkbox" id="fa-isnew" onchange="toggleNewVehicle()" style="width:14px;height:14px;accent-color:var(--gl)"> רכב חדש
             </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:#1e40af" onclick="event.stopPropagation()" title="רכב גישור זמני עד קבלת רכב קבוע">
+              <input type="checkbox" id="fa-isgishur" style="width:14px;height:14px;accent-color:#3b82f6"> 🌉 רכב גישור
+            </label>
             <span class="acc-arrow" style="font-size:12px;color:var(--t3);transition:transform .2s">▼</span>
           </div>
         </div>
@@ -15139,6 +15142,7 @@ function _resetAddForm(){
   document.querySelectorAll('#add-ov .acc-arrow').forEach(function(a){a.style.transform='';});
   var isnew=id('fa-isnew');if(isnew)isnew.checked=false;
   if(typeof toggleNewVehicle==='function')toggleNewVehicle();
+  var isgishur=id('fa-isgishur');if(isgishur)isgishur.checked=false;
   var calcRes=id('svc-calc-result');if(calcRes)calcRes.style.display='none';
   var svcType=id('fa-svc-type');if(svcType)svcType.value='';
   ['scan-v-status','scan-d-status'].forEach(function(x){var el=id(x);if(el)el.textContent='';});
@@ -15724,6 +15728,7 @@ function addVehicle(){
   if(!plate||!dname){alert('נא למלא מספר רכב ושם נהג');return}
   const delivery=id('fa-delivery').value;
   const isNew=id('fa-isnew').checked;
+  const isGishur=!!(id('fa-isgishur')&&id('fa-isgishur').checked);
   let serviceKm=0,lastService='',nextServiceType='טיפול ראשון',currentKm=0,nextSvcDate='';
   if(isNew){
     if(delivery){const nd=new Date(delivery);nd.setFullYear(nd.getFullYear()+1);nextSvcDate=localDateStr(nd)}
@@ -15766,6 +15771,7 @@ function addVehicle(){
     make:id('fa-make').value,model:id('fa-model').value.trim(),
     delivery,licenseExp:id('fa-lic').value,
     isNew,lastService,serviceKm,currentKm,
+    vehicleType:isGishur?'gishur':(isNew?'new':''),
     nextServiceType,nextSvcDate,tolls,
     dealEnd:delivery?addY(delivery,3):'',
     driver:{name:dname,id:id('fa-did').value.trim(),licenseNum:id('fa-dlicnum').value.trim(),phone:id('fa-dphone').value.trim(),email:id('fa-demail').value.trim(),licenseExp:id('fa-dlic').value,address:id('fa-daddress').value.trim(),company:id('fa-dcompany').value},
@@ -15798,6 +15804,7 @@ function addVehicle(){
   document.querySelectorAll('#add-ov .acc-body').forEach((b,i)=>{b.style.display=i===0?'':'none';});
   document.querySelectorAll('#add-ov .acc-arrow').forEach(a=>a.style.transform='');
   id('fa-isnew').checked=false;toggleNewVehicle();
+  if(id('fa-isgishur'))id('fa-isgishur').checked=false;
   id('svc-calc-result').style.display='none';
   refresh();go('vehicles',q('[dp=vehicles]'));openDet(newVid);
 }
