@@ -5186,10 +5186,14 @@ body.notif-open, body.notif-open .content { overflow: hidden !important; }
         <div style="background:var(--abg);border:1px solid #fcd34d;border-radius:var(--rs);padding:8px 12px;margin-bottom:12px;font-size:14px;color:#92400e">
           הנהג <strong id="upd-driver-name"></strong> יישמר. פרטי הרכב הישן יועברו להיסטוריה.
         </div>
-        <div style="margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:10px;flex-wrap:wrap">
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:var(--t2)">
             <input type="checkbox" id="upd-isnew" onchange="document.getElementById('upd-svc-section').style.display=this.checked?'none':'block'" style="width:15px;height:15px;accent-color:var(--gl)">
             רכב חדש (טיפול ראשון ב-15,000 ק"מ או שנה מהמסירה)
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#1e40af" title="רכב גישור זמני עד קבלת הרכב הקבוע">
+            <input type="checkbox" id="upd-isgishur" style="width:15px;height:15px;accent-color:#3b82f6">
+            🌉 רכב גישור
           </label>
         </div>
         <div class="fg">
@@ -9081,6 +9085,7 @@ function openUpdateModal(vid){
   id('upd-dphone').value=v.driver.phone||'';id('upd-demail').value=v.driver.email||'';
   id('upd-dlic').value=v.driver.licenseExp||'';
   const da=document.getElementById('upd-daddress');if(da)da.value=v.driver.address||'';
+  const _updGishurChk=id('upd-isgishur');if(_updGishurChk)_updGishurChk.checked=(v.vehicleType==='gishur');
   setUpdateMode('car');openModal('update-ov');
 }
 
@@ -9131,6 +9136,8 @@ function saveUpdate(){
     v.tolls=getTollsFromCheckboxes('upd');
     v.photo=null;
     v.isNew=!!id('upd-isnew')?.checked;
+    const _updIsGishur=!!(id('upd-isgishur')&&id('upd-isgishur').checked);
+    v.vehicleType=_updIsGishur?'gishur':(v.isNew?'new':'');
     // Service info
     if(v.isNew){
       v.nextServiceType='טיפול ראשון';
