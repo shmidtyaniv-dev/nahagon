@@ -25140,7 +25140,12 @@ function showBookingSuccess(date){
 
     <div class="trt-modal-body">
       <p class="trt-modal-description">ניתן לערוך את ההודעה לפני שליחה:</p>
-      <textarea id="reminder-message-text" rows="4" style="width:100%;padding:10px 12px;border:1px solid var(--bdr2);border-radius:var(--rs);font-size:13px;font-family:inherit;resize:vertical;direction:rtl;margin-bottom:14px;background:var(--bg);color:var(--t1)"></textarea>
+      <textarea id="reminder-message-text" rows="4" style="width:100%;padding:10px 12px;border:1px solid var(--bdr2);border-radius:var(--rs);font-size:13px;font-family:inherit;resize:vertical;direction:rtl;margin-bottom:10px;background:var(--bg);color:var(--t1)"></textarea>
+
+      <div id="reminder-cal-row" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:9px 12px;margin-bottom:14px;display:none;align-items:center;justify-content:space-between;gap:8px">
+        <div style="font-size:12px;color:#1e40af;font-weight:500">📅 קישור יומן Google Calendar<br><span style="font-size:10px;color:#3b82f6;font-weight:400">ייכלל בהודעה — הנהג יוכל להוסיף ישירות לנייד</span></div>
+        <button onclick="window.open(window._reminderGcalUrl,'_blank')" style="background:#3b82f6;color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap">פתח</button>
+      </div>
 
       <div class="trt-channel-grid">
         <div class="trt-channel-card" onclick="sendManualReminder('whatsapp')">
@@ -26899,7 +26904,30 @@ function openReminderModal(treatmentId) {
 
   // מלא הודעה מתבנית — למועד שנקבע: "תזכורת לפני טיפול/טסט" מההגדרות; אחרת: תזכורת לבחירת תאריך
   var tplKey = isScheduled ? (t.kind === 'treatment' ? 'reminderService' : 'reminderTest') : 'reminder';
-  el = document.getElementById('reminder-message-text'); if (el) el.value = buildTrtMessage(tplKey, t);
+  var baseMsg = buildTrtMessage(tplKey, t);
+
+  // כפתור יומן רק כשיש תאריך קבוע
+  var calRow = document.getElementById('reminder-cal-row');
+  window._reminderGcalUrl = '';
+  if (isScheduled && t.selectedDate) {
+    var _cd = (t.selectedDate||'').replace(/-/g,'');
+    var _ct = getAppointmentTime ? getAppointmentTime() : '08:00';
+    var _cth = parseInt((_ct||'08:00').split(':')[0])||8;
+    var _ctStart = _cd+'T'+String(_cth).padStart(2,'0')+'0000';
+    var _ctEnd   = _cd+'T'+String(_cth+2).padStart(2,'0')+'0000';
+    var _ctitle  = (t.kind==='treatment'?'טיפול':'טסט')+' רכב '+(t.licensePlate||'');
+    var _cdetail = 'נהג: '+(t.driverName||'')+'\nרכב: '+(t.licensePlate||'')+'\nסוג: '+(t.kind==='treatment'?'טיפול':'טסט');
+    window._reminderGcalUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+      +'&text='+encodeURIComponent(_ctitle)
+      +'&dates='+_ctStart+'/'+_ctEnd
+      +'&details='+encodeURIComponent(_cdetail);
+    baseMsg = baseMsg + '\n\n📅 הוסף ליומן:\n' + window._reminderGcalUrl;
+    if (calRow) { calRow.style.display='flex'; }
+  } else {
+    if (calRow) { calRow.style.display='none'; }
+  }
+
+  el = document.getElementById('reminder-message-text'); if (el) el.value = baseMsg;
 
   var modal = document.getElementById('modal-reminder'); if (modal) modal.style.display = 'flex';
 }
