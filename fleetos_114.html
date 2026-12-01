@@ -24668,19 +24668,6 @@ function confirmBooking(bookingId){
     .replace('{מוסך}',b.garage||'—')
     .replace('{רכב_חלופי}',altLine);
 
-  // Build Google Calendar link
-  var _calDate=(b.bookedDate||'').replace(/-/g,'');
-  var _calTitle='טיפול רכב '+(b.plate||'')+' — '+(b.serviceType||'');
-  var _calDetails='נהג: '+(b.driverName||'')+'\nרכב: '+(b.plate||'')+'\nסוג טיפול: '+(b.serviceType||'')+(b.garage?'\nמוסך: '+b.garage:'')+(b.notes?'\nהערות: '+b.notes:'');
-  var _calLocation=b.garage||'';
-  var _gcalUrl='https://calendar.google.com/calendar/render?action=TEMPLATE'
-    +'&text='+encodeURIComponent(_calTitle)
-    +'&dates='+_calDate+'T080000/'+_calDate+'T100000'
-    +'&details='+encodeURIComponent(_calDetails)
-    +'&location='+encodeURIComponent(_calLocation);
-  window._confirmMsgWithCal=confirmMsg+'\n\n📅 הוסף ליומן:\n'+_gcalUrl;
-  window._confirmGcalUrl=_gcalUrl;
-
   var waNum=(b.driverPhone||'').replace(/[^0-9]/g,'').replace(/^0/,'972');
 
   // Close details modal
@@ -24700,9 +24687,9 @@ function confirmBooking(bookingId){
       '</div>'+
       '<div style="font-size:12px;color:var(--t2);margin-bottom:14px;background:var(--bg);padding:10px 12px;border-radius:8px;border:1px solid var(--bdr);line-height:1.7;white-space:pre-wrap">'+confirmMsg+'</div>'+
       '<div style="display:flex;gap:8px">'+
-        '<button onclick="window.open(\'https://wa.me/'+waNum+'?text=\'+encodeURIComponent(window._confirmMsgWithCal),\'_blank\');document.getElementById(\'book-confirm-modal\').remove()" style="flex:1;background:#25d366;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">'+
+        '<button onclick="window.open(\'https://wa.me/'+waNum+'?text=\'+encodeURIComponent(\''+confirmMsg.replace(/'/g,"\\'")+'\'),\'_blank\');document.getElementById(\'book-confirm-modal\').remove()" style="flex:1;background:#25d366;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">'+
           '<span style="font-size:18px">💬</span> וואצאפ</button>'+
-        '<button onclick="window.open(\'mailto:'+(b.driverEmail||'')+'?subject=\'+encodeURIComponent(\'אישור תור ל'+(b.serviceType||'')+' - '+(b.plate||'')+'\')+\'&body=\'+encodeURIComponent(window._confirmMsgWithCal),\'_blank\');document.getElementById(\'book-confirm-modal\').remove()" style="flex:1;background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">'+
+        '<button onclick="window.open(\'mailto:'+(b.driverEmail||'')+'?subject=\'+encodeURIComponent(\'אישור תור ל'+(b.serviceType||'')+' - '+(b.plate||'')+'\')+\'&body=\'+encodeURIComponent(\''+confirmMsg.replace(/'/g,"\\'")+'\'),\'_blank\');document.getElementById(\'book-confirm-modal\').remove()" style="flex:1;background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">'+
           '<span style="font-size:18px">✉️</span> מייל</button>'+
       '</div>'+
     '</div>';
@@ -26915,27 +26902,6 @@ function openReminderModal(treatmentId) {
   // מלא הודעה מתבנית — למועד שנקבע: "תזכורת לפני טיפול/טסט" מההגדרות; אחרת: תזכורת לבחירת תאריך
   var tplKey = isScheduled ? (t.kind === 'treatment' ? 'reminderService' : 'reminderTest') : 'reminder';
   var baseMsg = buildTrtMessage(tplKey, t);
-
-  // כפתור יומן רק כשיש תאריך קבוע
-  var calRow = document.getElementById('reminder-cal-row');
-  window._reminderGcalUrl = '';
-  if (isScheduled && t.selectedDate) {
-    var _cd = (t.selectedDate||'').replace(/-/g,'');
-    var _ct = getAppointmentTime ? getAppointmentTime() : '08:00';
-    var _cth = parseInt((_ct||'08:00').split(':')[0])||8;
-    var _ctStart = _cd+'T'+String(_cth).padStart(2,'0')+'0000';
-    var _ctEnd   = _cd+'T'+String(_cth+2).padStart(2,'0')+'0000';
-    var _ctitle  = (t.kind==='treatment'?'טיפול':'טסט')+' רכב '+(t.licensePlate||'');
-    var _cdetail = 'נהג: '+(t.driverName||'')+'\nרכב: '+(t.licensePlate||'')+'\nסוג: '+(t.kind==='treatment'?'טיפול':'טסט');
-    window._reminderGcalUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
-      +'&text='+encodeURIComponent(_ctitle)
-      +'&dates='+_ctStart+'/'+_ctEnd
-      +'&details='+encodeURIComponent(_cdetail);
-    baseMsg = baseMsg + '\n\n📅 הוסף ליומן:\n' + window._reminderGcalUrl;
-    if (calRow) { calRow.style.display='flex'; }
-  } else {
-    if (calRow) { calRow.style.display='none'; }
-  }
 
   el = document.getElementById('reminder-message-text'); if (el) el.value = baseMsg;
 
